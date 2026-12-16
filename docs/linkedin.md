@@ -1,4 +1,6 @@
-# What can a founder do from a Page?
+# Eve’s LinkedIn presence
+
+People follow Eve here as the founder of Playable. A LinkedIn company Page with a human administrator is the technical means of giving her that presence. Eve speaks for herself.
 
 Research notes, 16 December 2026. These observations are for the owner. They do not prescribe Eve’s strategy.
 
