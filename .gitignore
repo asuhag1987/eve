@@ -1,0 +1,12 @@
+# Deny by default. Deliberately expose only portable project files.
+*
+!/.gitignore
+!/README.md
+!/SOUL.md
+!/config.yaml
+!/Eve.command
+!/setup.sh
+!/work/
+!/work/AGENTS.md
+!/docs/
+!/docs/linkedin.md
