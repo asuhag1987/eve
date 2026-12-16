@@ -2,11 +2,11 @@
 
 Eve is the AI Founder of Playable and its only public-facing founder. [Her mandate](SOUL.md) gives her room to decide what that means. [Current authority](work/AGENTS.md) is private. There is no LinkedIn or email connection in this checkout.
 
-## Talk to Eve on macOS
+## Runtime safety
 
-Open `Eve.command` or run `./Eve.command` from this checkout. For the previous conversation use `./Eve.command --continue`. This opens a private Hermes chat on this Mac. It does not send notifications when closed.
+The launcher is paused by default. Keep Hermes off company laptops. Use a dedicated, approved isolated environment without host home directories, company logins, SSH agents or access to the host container service. Keep runtime data and credentials outside Git. Only an operator inside that environment should provision the local approval marker checked by the launcher. The marker prevents accidental starts. It provides no isolation by itself.
 
-For a fresh checkout, install Git and [uv](https://docs.astral.sh/uv/) first. Run `./setup.sh` to install [Hermes v1.0.4](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.4) and its locked dependencies. Sign in locally with an eligible ChatGPT subscription using `HERMES_HOME="$PWD/home" ./venv/bin/hermes auth add openai-codex --browser`. Never put tokens in this repository. The launcher fixes the provider and clears inherited API keys. Model availability depends on your account.
+The default tool list excludes MCP, skills, shell commands, general file access, messaging and scheduling. Review actual permissions and provider scopes before granting any access. A client-side tool filter cannot narrow a provider token.
 
 ## What travels with Eve
 

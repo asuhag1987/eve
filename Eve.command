@@ -2,6 +2,10 @@
 set -eu
 umask 077
 base="$(cd "$(dirname "$0")" && pwd -P)"
+if [ ! -f "$base/home/isolated-runtime-approved" ]; then
+  echo "Eve is paused. Use an approved, isolated runtime." >&2
+  exit 1
+fi
 cd "$base/work"
 if [ ! -x "$base/venv/bin/hermes" ]; then
   echo "Run ./setup.sh from the Eve checkout first." >&2

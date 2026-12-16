@@ -5,8 +5,12 @@ web:
   search_backend: openai-native
 agent:
   max_turns: 15
-  disabled_toolsets: [terminal, file, browser, code_execution, computer_use, cronjob, messaging, delegation, catalog, image_gen, tts, vision, kanban]
+  disabled_toolsets: [skills, terminal, file, browser, code_execution, computer_use, cronjob, messaging, delegation, catalog, image_gen, tts, vision, kanban]
 platform_toolsets:
   cli: [memory, session_search, todo, search, no_mcp]
+skills:
+  guard_agent_created: true
+  inline_shell: false
+  project_discovery: false
 display:
   interface: cli

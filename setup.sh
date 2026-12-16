@@ -3,6 +3,10 @@ set -eu
 umask 077
 cd "$(dirname "$0")"
 base="$(pwd -P)"
+if [ ! -f "$base/home/isolated-runtime-approved" ]; then
+  echo "Setup paused. Use an approved, isolated runtime." >&2
+  exit 1
+fi
 revision=3158e0779add50282a6fa69e16e4eb2a26a9a623
 if [ ! -d hermes ]; then
   git clone --depth 1 --branch v1.0.4 https://github.com/NousResearch/hermes-agent.git hermes
