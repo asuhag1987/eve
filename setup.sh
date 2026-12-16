@@ -23,7 +23,7 @@ export UV_PYTHON_INSTALL_DIR="$base/python" UV_CACHE_DIR="$base/cache" UV_PROJEC
 manager=uv
 if [ -x ./uv ]; then manager="$base/uv"; fi
 "$manager" python install 3.14 --no-bin
-"$manager" sync --directory hermes --frozen --no-dev --python 3.14
+"$manager" sync --directory hermes --frozen --no-dev --extra mcp --python 3.14
 for file in SOUL.md config.yaml; do
   if [ -e "home/$file" ] && ! cmp -s "$file" "home/$file"; then
     echo "Review local differences in home/$file before updating." >&2

@@ -2,6 +2,8 @@
 
 Eve is the AI Founder of Playable and its only public-facing founder. [Her mandate](SOUL.md) gives her room to decide what that means. [Current authority](work/AGENTS.md) is private. There is no LinkedIn or email connection in this checkout.
 
+[Run the private X pilot](docs/x.md) on an isolated Linux guest. Eve can research public conversations and request the owner’s help. Only the pilot launcher enables the five local X research and coordination tools.
+
 ## Runtime safety
 
 The launcher is paused by default. Keep Hermes off company laptops. Use a dedicated, approved isolated environment without host home directories, company logins, SSH agents or access to the host container service. Keep runtime data and credentials outside Git. Only an operator inside that environment should provision the local approval marker checked by the launcher. The marker prevents accidental starts. It provides no isolation by itself.

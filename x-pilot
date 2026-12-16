@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Supervised, isolated Linux guest only. No web listener or X write tools.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+base=$(pwd -P)
+state="$HOME/.eve-x-pilot"
+fail() { echo "$*" >&2; exit 1; }
+[[ $(uname -s) == Linux && $EUID -ne 0 ]] || fail "Use a dedicated Linux guest as a non-root user."
+[[ -z ${SSH_AUTH_SOCK:-} && ! -L "$state" && ! -L home ]] || fail "No forwarded agent or linked state directories."
+[[ -f home/isolated-runtime-approved ]] || fail "Missing operator approval inside guest."
+export HERMES_HOME="$state/hermes"
+clean=(/usr/bin/env -i "HOME=$HOME" "USER=$(id -un)" "HERMES_HOME=$HERMES_HOME"
+       "PATH=$base/venv/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+       "LANG=C.UTF-8" "TERM=${TERM:-xterm-256color}")
+cli=("${clean[@]}" "$base/venv/bin/hermes")
+case ${1:-status} in
+  init) python3 x_pilot.py init ;;
+  prepare)
+    [[ ! -e home/auth.json && ! -e "$HOME/.codex/auth.json" && ! -e pilot-home ]] || fail "Use a clean, dedicated VM account."
+    [[ -f "$state/pilot.db" ]] || fail "Missing budget record. Stop and reconcile."
+    if [[ ! -x venv/bin/hermes ]]; then ./setup.sh; fi
+    [[ $(git -C hermes rev-parse HEAD) == 3158e0779add50282a6fa69e16e4eb2a26a9a623 ]] || fail "Unexpected Hermes version."
+    git -C hermes diff --quiet HEAD -- || fail "Modified Hermes checkout."
+    mkdir -p "$HERMES_HOME"
+    if [[ ! -e "$HERMES_HOME/config.yaml" ]]; then
+      cp SOUL.md "$HERMES_HOME/"
+      python3 - "$base" "$HERMES_HOME" <<'PY'
+from pathlib import Path
+import json, sys
+root, home = map(Path, sys.argv[1:])
+server = dict(command=str(root/'venv/bin/python'), args=[str(root/'x_pilot.py'), 'serve'],
+              tools=dict(include=['budget','search_recent','public_profile','mentions','ask_owner'],
+                         resources=False, prompts=False))
+config = (root/'config.yaml').read_text()
+assert 'todo, search, no_mcp]' in config
+config = config.replace('todo, search, no_mcp]', 'todo, eve_x]')
+config += '\napprovals:\n  mode: manual\nauth:\n  adopt_external_logins: false\n'
+(home/'config.yaml').write_text(config + 'mcp_servers: ' + json.dumps({'eve_x': server}) + '\n')
+PY
+    fi
+    "${clean[@]}" "$base/venv/bin/python" -c 'from pm.client import sync_venv; sync_venv(["mcp"], explicit=True)'
+    "${cli[@]}" mcp test eve_x
+    ;;
+  login) "${cli[@]}" auth add openai-codex ;;
+  connect) python3 x_pilot.py connect ;;
+  pause) touch "$state/PAUSED" ;;
+  resume) test -f "$state/bearer" && mv "$state/PAUSED" "$state/last-pause" ;;
+  status|inbox)
+    if [[ -e "$state/PAUSED" || ! -s "$state/bearer" ]]; then echo "X reads unavailable"; fi
+    python3 x_pilot.py inbox ;;
+  chat|work)
+    [[ -f "$state/pilot.db" ]] || fail "Missing budget record."
+    if [[ "$1" == work ]]; then
+      [[ -s "$state/bearer" && ! -e "$state/PAUSED" ]] || fail "Connect and resume X first."
+      exec 9>"$state/work.lock"
+      flock -n 9 || fail "A work session is already running."
+    fi
+    cmp SOUL.md "$HERMES_HOME/SOUL.md"
+    cd work
+    args=(--cli chat --provider openai-codex --model gpt-6.1-terra --toolsets memory,session_search,todo,eve_x)
+    if [[ "$1" == work ]]; then
+      args+=(--oneshot -q 'Pursue the most valuable opportunity you can find for Playable and your own reputation on X within your authority. The owner is available if useful. Keep this session private.')
+    fi
+    exec "${cli[@]}" "${args[@]}" ;;
+  *) fail "Choose init, prepare, login, connect, work, chat, inbox, pause or resume." ;;
+esac
